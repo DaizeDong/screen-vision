@@ -135,8 +135,9 @@ an empty monitor list and disabled capture/action capabilities, with exit code 1
 
 ## First capture and safe checks
 
-Configure an existing private companion using [DATA.md](../../../DATA.md), which
-defines selector precedence, exact layout and output admission.
+Select an existing private companion with `SCREEN_VISION_DATA_DIR` (its exact `data/`), or
+`SCREEN_VISION_CONFIG`, or a proven sibling `screen-vision-config`, in that order; there is no
+home fallback, so clear an inherited DATA_DIR before switching CONFIG.
 `--out-dir` must be a new direct child of `<private-data>/captures`; it cannot reuse
 an existing directory, even if empty. Capture creates the directory exclusively.
 Every capture checks its concrete output paths (declared leaf names under one new
@@ -150,5 +151,5 @@ partial outputs may remain for inspection, but no successful `capture.json` is p
 Atomic JSON writes stage `capture.json.tmp` and `elements.json.tmp` beside their final
 artifacts. Successful replacement consumes staging. Failed writes or replacement may
 leave staging bytes; they do not constitute successful captures. Wait for the writer
-to stop, reconcile the failure receipt, then retry in a new directory. Storage ownership
-and inactive retention are declared in [DATA.md](../../../DATA.md).
+to stop, reconcile the failure receipt, then retry in a new directory. Each artifact
+and its retention is declared in [storage.contract.json](../../../storage.contract.json).

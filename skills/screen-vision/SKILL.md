@@ -82,8 +82,8 @@ Set `SCREEN_VISION_CONFIG` to an existing private companion, or
 DATA_DIR, CONFIG, then a proven sibling `screen-vision-config`, with no home fallback. Declared
 output paths outside this worktree are required before reading pixels. `--out-dir` must select a new direct child of
 `data/captures/`. Missing storage or annotation write failures are errors.
-[DATA.md](../../DATA.md) defines output admission and
-inactive JSON staging recovery. Keep the tool uninitialized until storage is needed.
+[storage.contract.json](../../storage.contract.json) declares each artifact and its retention;
+[the schema](reference/schema.md) covers inactive JSON staging recovery. Keep the tool uninitialized until storage is needed.
 
 OCR processes a cropped, masked PNG containing only pixels outside named UIA Text rectangles.
 Container names and AutomationIds do not suppress OCR. The intermediate PNG stays beside the

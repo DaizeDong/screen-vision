@@ -78,7 +78,7 @@ def _data_base():
         raise RuntimeError('Capture storage refused: ' + str(exc)) from exc
     if root is None:
         raise RuntimeError('Uninitialized: set SCREEN_VISION_CONFIG to a private companion clone '
-                           'and create its data directory (see DATA.md).')
+                           'and create its data directory (see storage.contract.json).')
     base = Path(root)
     _no_links(base)
     base = base.absolute()

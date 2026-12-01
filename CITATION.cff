@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use screen-vision, please cite it as below."
+title: screen-vision
+type: software
+authors:
+  - alias: DaizeDong
+abstract: "Screenshot and read on-screen UI elements/buttons with pixel coordinates (accessibility tree + OCR); optional click. For desktop/native/game GUIs beyond the browser."
+version: "0.1.1"
+license: MIT
+repository-code: "https://github.com/DaizeDong/screen-vision"
+url: "https://github.com/DaizeDong/screen-vision"
+references:
+  - type: software
+    title: skill-smith
+    authors:
+      - alias: DaizeDong
+    version: "0.2.0"
+    license: MIT
+    repository-code: "https://github.com/DaizeDong/skill-smith"
+    url: "https://github.com/DaizeDong/skill-smith"

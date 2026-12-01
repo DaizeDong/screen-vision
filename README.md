@@ -8,6 +8,7 @@ Capture a desktop window and read UI elements with physical-pixel coordinates th
 [![Read-only default](https://img.shields.io/badge/Click-opt--in%20%2F%20dry--run-green?style=flat)](skills/screen-vision/reference/schema.md)
 [![Languages](https://img.shields.io/badge/Languages-EN%20%2F%20CN-blue?style=flat)](#languages)
 [![Roadmap](https://img.shields.io/badge/Roadmap-v0.1.1-purple?style=flat)](ROADMAP.md)
+[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
 
 [English](README.md) | [中文版](README_CN.md)
 
@@ -133,6 +134,10 @@ the application result before retrying. Dry-run remains the default and does not
   need the OCR fallback; the heavy vision backend (OmniParser / grounding VLM) is a deferred,
   user-supplied stub (AGPL weights are not bundled, see [backends](skills/screen-vision/reference/backends.md)).
 - Reading an elevated (UAC) window requires running Python elevated too.
+
+## Acknowledgements and Citation
+
+Built with [skill-smith](https://github.com/DaizeDong/skill-smith) v0.2.0. The scaffold and conformance checks come from skill-smith (MIT); screen-vision keeps its own [LICENSE](LICENSE). To cite screen-vision, use [CITATION.cff](CITATION.cff) ("Cite this repository" on GitHub).
 
 ## Languages
 

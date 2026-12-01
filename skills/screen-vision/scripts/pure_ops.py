@@ -7,7 +7,7 @@ The native modules (_common/capture/click/probe) must import ctypes (DPI) and
 mss/uiautomation (capture/UIA). Those are deliberately kept OUT of this file so
 that the pure, hermetic, platform-independent logic lives somewhere that is:
 
-  * unit-testable without a GUI / hardware / network, and
+  * checkable without a GUI / hardware / network, and
   * safely auto-patchable by the self-evolve harness, whose patch import-gate
     only admits a tiny stdlib whitelist
     ({json, math, re, typing, dataclasses, collections, itertools, functools,
@@ -114,7 +114,7 @@ def capture_with_retry(grab_fn, max_attempts=3, black_threshold=0.98):
     Returns
     -------
     dict with keys: rgb, w, h, backend, attempts, blackness.
-    Behavior enforced by tests:
+    Behavior:
       * call grab_fn(); if blackness > black_threshold AND attempts remain,
         grab again; otherwise return the current grab.
       * return the first non-black grab; if all attempts are black, return the

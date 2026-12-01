@@ -2,34 +2,23 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-01
+
+Changes since `a487204`; earlier history is in git.
 
 ### Changed
-- `artifact_store` resolves capture storage through `fleet_guards.runtime.companion_resolver` instead of reading `SCREEN_VISION_DATA_DIR` / `SCREEN_VISION_CONFIG` / `SCREEN_VISION_CONFIG_DIR` itself. The `SCREEN_VISION_CONFIG_DIR` alias is gone, and a proven sibling `screen-vision-config` clone is now found too.
-- The guards and style submodules are gone. `artifact_store` takes the storage contract from the installed `fleet_guards` package (`fleet_guards.runtime.storage_contract()`); a missing package is an error that names `pip install -e "$(git config --get fleet.guards)"`. The tracked `.githooks/` shims run the local fleet-guards and fleet-style checkouts named by `git config fleet.guards` and `fleet.style`, and the gate and fleet-sync workflows were removed.
-- `artifact_store` loads the guards `storage_contract` module once per process instead of on every link check, and `artifact_directory` checks the data directory once and passes it to each `authorize_capture_artifact` call.
+- An invalid, missing or ambiguous narrow target (`window:`, `hwnd:`, `monitor:`, `region:`) returns an error without a screenshot. Full-screen fallback happens only with `--allow-full-screen-fallback`, and `capture.json` records both the requested and the resolved scope.
+- Window title discovery must read every visible window's title completely; an incomplete or changing enumeration rejects the match.
+- Capture and click require verified per-monitor DPI awareness and stop with `dpi_awareness_unverified` otherwise.
+- OCR runs on a cropped, masked `ocr-input.png` that excludes named UIA Text rectangles, and is skipped when UIA covers the captured region.
+- Every action re-resolves the saved UIA runtime identity in its owning window and checks process creation time, element properties and geometry. Captures older than 60 seconds return `recapture_required`; an uncertain dispatch returns `action_outcome_unknown`. OCR-only records cannot authorize an action, and a physical fallback also checks the current hit target.
+- Captures are written only to `data/captures/<new run>/` of a private companion, resolved by `fleet_guards` from `SCREEN_VISION_DATA_DIR`, `SCREEN_VISION_CONFIG` or a sibling `screen-vision-config` clone. Missing storage fails before any pixel is read; there is no in-repo or temporary-directory output.
+- `probe.py` separates installed backends from session readiness, returns nonzero when physical coordinates cannot be verified, and reports a GPU query timeout as unknown instead of absent.
 
 ### Removed
-- The test suite (`tests/`, `tools/make_fixtures.py`) and the docs describing it; confirmed-working features keep no tests.
-- Runtime PRIVATE proof. `artifact_store` no longer runs `git config`/`remote`/`rev-parse`, the gh visibility query (guards `query_github_visibility`), the HTTPS transport/route checks or `storage_contract.authorize_artifact_write` admission (committed HEAD, ignore checks, source artifact IDs). Capture admission is path-only: an existing `data/` directory outside this worktree, declared leaf names in one new directory beneath `data/captures/`, and no `.git` component, symlink or junction. Unconfigured or missing storage still fails before capture with init guidance; no in-repo fallback. Saving captures no longer needs Git or `gh`. Proof-only tests (`test_visibility_any_gh_account.py`, the route-proof matrix in `test_review_v6.py`, visibility/ignore/unborn/contract-retirement cases) and the `transport_cases` generator are deleted; the remaining storage tests assert path-only behaviour. Commit and push gates are unchanged.
-
-### Fixed
-- The live PRIVATE visibility check no longer depends on which gh account is active: it asks through the pinned guards kit's `query_github_visibility`, which tries the owner's stored account, every other stored account, then gh's default, and never switches the active account. Before, an active account that could not see the companion made every proof fail closed. Only PRIVATE is accepted.
-
-### Changed
-- Bind concrete runtime writer destinations and transaction files to canonical source artifact admission before creation. Offline regression controls preserve PRIVATE, retention, topology and versioning refusals.
-- Set a 64 MiB companion working-data review threshold. Required observations and
-  recovery state stay protected when the threshold is exceeded.
-- Invalid or missing narrow targets now fail without a screenshot by default. Full-screen fallback requires `--allow-full-screen-fallback` and is recorded in the capture manifest. This supersedes the implicit fallback documented for 0.1.1.
-- Verify the PRIVATE artifact destination before capture and keep each capture in a new directory.
-- Require fresh process, window and UIA identity for every action; expired or changed targets request recapture, and uncertain action outcomes require inspection before retry.
-- Verify effective DPI awareness, limit OCR to uncovered text regions, and separate offline checks from explicit interactive desktop acceptance.
-- Explain why accessibility data, private capture storage and action validation have different roles.
-
-### Fixed
-- Declare both atomic JSON staging paths and inactive failure recovery. Restrict capture layout to data/captures/<run> and document the current explicit-only storage selectors.
-- Accept pager settings while removing them from Git and GitHub subprocess environments.
-- Keep Chinese setup guidance aligned with private-storage and complete window-title discovery requirements.
+- The `SCREEN_VISION_CONFIG_DIR` alias.
+- The implicit full-screen fallback for a malformed or missing target.
+- Default output under the system temporary directory; capture needs a configured private companion.
 
 ## [0.1.1] - 2026-06-25
 ### Added

@@ -28,7 +28,6 @@ screen-vision-runs/
 **/run-*/
 *.onnx
 models/
-*_gate_*.png
 screen.png
 annotated.png
 elements.json

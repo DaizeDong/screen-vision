@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [1.1.0] - 2026-12-02
+
+### Added
+
+- `config.schema.json` defines the settings the skill reads: `settings /capture` (layers, OCR engine, UIA depth, annotation, summary size) and `settings /click/max_capture_age_seconds`. A flag passed on one call still wins for that call.
+- `CONFIG.md`, generated from the schema, the storage contract and the migrations, and a vendored loader and owner CLI (`skills/screen-vision/scripts/config_cli.py`: `where`, `init`, `set`, `unset`, `show`, `doctor`, `migrate`).
+- Migration `0 -> 1` stamps a data-only companion and gives it `config/settings.json`; run `config_cli.py migrate`, then `migrate --apply --previous-release <installed release>` and commit in the companion.
+
+### Changed
+
+- `capture.py` and `click.py --confirm` load and validate the companion configuration first; an invalid or unmigrated companion returns `config_invalid`. Defaults are unchanged.
+- `jsonschema>=4.17` is now required.
+- The selection record is `.skill-profile.json`; `config.contract.json` is removed. The README carries the generated badge row.
+
 ## [1.0.1] - 2026-12-02
 
 ### Changed

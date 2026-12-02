@@ -97,6 +97,84 @@
         "class": "rebuildable",
         "rule": "Successful os.replace consumes the staging file. If writing or replacement fails, retain while the writer is active or diagnosis unresolved; remove only after the writer has stopped and the failure has been reconciled."
       }
+    },
+    {
+      "artifact_id": "config-settings",
+      "path_pattern": "config/settings.json",
+      "purpose": "Owner-written settings overrides; absent keys take their schema defaults.",
+      "schema": "config.schema.json#/$defs/settings",
+      "producer": "The owner through skills/screen-vision/scripts/config_cli.py set, unset, init and migrate",
+      "consumer_or_final_deliverable": "skills/screen-vision/scripts/skill_config.py",
+      "rebuild_or_restore": "Restore from the PRIVATE companion history; absent, every default applies.",
+      "retention_rule": {
+        "class": "core",
+        "rule": "Keep while the skill reads it."
+      }
+    },
+    {
+      "artifact_id": "companion-marker",
+      "path_pattern": ".companion",
+      "purpose": "Resolver identity of the companion.",
+      "schema": "One line: the skill name",
+      "producer": "skills/screen-vision/scripts/config_cli.py init",
+      "consumer_or_final_deliverable": "fleet_guards.runtime.companion_resolver",
+      "rebuild_or_restore": "Regenerate with the skill name.",
+      "retention_rule": {
+        "class": "core",
+        "rule": "Keep while the skill reads it."
+      }
+    },
+    {
+      "artifact_id": "config-stamp",
+      "path_pattern": ".skill-config.json",
+      "purpose": "The skill, schema version and release the configuration follows.",
+      "schema": "JSON object: skill, integer schema_version, release",
+      "producer": "skills/screen-vision/scripts/config_cli.py init and migrate --apply",
+      "consumer_or_final_deliverable": "skills/screen-vision/scripts/skill_config.py",
+      "rebuild_or_restore": "Restore from the PRIVATE companion history.",
+      "retention_rule": {
+        "class": "core",
+        "rule": "Keep while the skill reads it."
+      }
+    },
+    {
+      "artifact_id": "companion-readme",
+      "path_pattern": "README.md",
+      "purpose": "Generated configuration, layout and privacy note.",
+      "schema": "Generated Markdown: configuration, layout and privacy note",
+      "producer": "The companion README generator, run from the main repository",
+      "consumer_or_final_deliverable": "The owner restoring or inspecting the companion",
+      "rebuild_or_restore": "Regenerate with the companion README generator.",
+      "retention_rule": {
+        "class": "core",
+        "rule": "Keep while the skill reads it."
+      }
+    },
+    {
+      "artifact_id": "companion-ignore",
+      "path_pattern": ".gitignore",
+      "purpose": "Keep transient files and unchosen secrets out of history.",
+      "schema": "Git ignore syntax",
+      "producer": "skills/screen-vision/scripts/config_cli.py init",
+      "consumer_or_final_deliverable": "git",
+      "rebuild_or_restore": "Regenerate with init on an empty companion.",
+      "retention_rule": {
+        "class": "core",
+        "rule": "Keep while the skill reads it."
+      }
+    },
+    {
+      "artifact_id": "data-placeholder",
+      "path_pattern": "data/.gitkeep",
+      "purpose": "Keep the data root while no DATA exists.",
+      "schema": "Empty file",
+      "producer": "skills/screen-vision/scripts/config_cli.py init",
+      "consumer_or_final_deliverable": "git",
+      "rebuild_or_restore": "Recreate an empty file.",
+      "retention_rule": {
+        "class": "rebuildable",
+        "rule": "Retire once a declared DATA file keeps the directory."
+      }
     }
   ]
 }

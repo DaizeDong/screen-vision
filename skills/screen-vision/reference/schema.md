@@ -10,18 +10,23 @@ saved coordinates directly to an input API.
 python capture.py [options]
   --target       all | monitor:<idx> | window:"<title substr>" | hwnd:<int> | region:<l,t,w,h>
                  default: all  (whole virtual desktop)
-  --layers       uia,ocr,vision   comma list; default uia,ocr (vision emits a not-bundled warning)
+  --layers       uia,ocr,vision   comma list (vision emits a not-bundled warning)
                  empty value: image-only capture; unsupported names fail before capture
-  --ocr-engine   auto | winocr | rapidocr   default auto (Windows with winocr+Pillow -> winocr; otherwise -> rapidocr)
-  --max-depth    UIA descent cap; default 50
+  --ocr-engine   auto | winocr | rapidocr   (auto: Windows with winocr+Pillow -> winocr; otherwise -> rapidocr)
+  --max-depth    UIA descent cap
   --clickable-only   keep only interactive elements
   --out-dir      new direct child of <private-data>/captures; relative paths start at <private-data>
                  default: <private-data>/captures/run-<unique-id>
   --allow-full-screen-fallback  explicitly allow invalid narrow targets to resolve to all
-  --annotate     true|false   write Set-of-Mark PNG (needs Pillow); default true
-  --summary-n    stdout summary rows (largest-area first); default 30
+  --annotate     true|false   write Set-of-Mark PNG (needs Pillow)
+  --summary-n    stdout summary rows (largest-area first)
   --json-stdout  also dump the full element list to stdout (default: only summary + paths)
 ```
+
+A flag passed on one call wins for that call. `--layers`, `--ocr-engine`, `--max-depth`, `--annotate`
+and `--summary-n` otherwise take the companion's `settings /capture` values; their defaults and
+meanings are in [CONFIG.md](../../../CONFIG.md). An invalid companion setting returns
+`config_invalid` before capture.
 
 stdout (summary + artifact paths):
 
@@ -119,7 +124,8 @@ stdout: `{"ok":true,"acted":false,"dry_run":true,"method":"preview","target":{id
 On `--confirm`: `method` becomes `invoke:Invoke` (coordinate-free) or `coord` (physical), `acted:true`.
 Disabled, offscreen or unknown-availability elements are refused. Every method requires unchanged
 window/process creation identity, UIA runtime IDs, properties, geometry and scope, and a capture age
-of 0 to 60 seconds.
+from 0 up to `settings /click/max_capture_age_seconds` (60 by default, [CONFIG.md](../../../CONFIG.md)).
+`--confirm` reads that bound from the companion first and returns `config_invalid` when it cannot.
 Coordinate fallback also requires the current control under the newly computed center to match.
 `recapture_required` always means zero dispatch; `action_outcome_unknown` reports `acted:null`
 because the provider failed after dispatch began. Never automatically retry that outcome.

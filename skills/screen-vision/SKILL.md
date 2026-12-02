@@ -80,12 +80,16 @@ output paths outside this worktree are required before reading pixels. `--out-di
 [storage.contract.json](../../storage.contract.json) declares each artifact and its retention;
 [the schema](reference/schema.md) covers inactive JSON staging recovery. Keep the tool uninitialized until storage is needed.
 
+Capture defaults (layers, OCR engine, UIA depth, annotation, summary size) and the action
+freshness bound live in the companion's settings document; a passed flag wins for that call.
+Read [CONFIG.md](../../CONFIG.md) before changing a default or when a call returns `config_invalid`.
+
 OCR processes a cropped, masked PNG containing only pixels outside named UIA Text rectangles.
 Container names and AutomationIds do not suppress OCR. The intermediate PNG stays beside the
 capture in private storage. macOS readiness uses native Screen Recording preflight; Linux still
 requires a display session. Native macOS/Linux behavior needs separate live validation.
 
-Actions require a capture younger than 60 seconds and unchanged process creation time, window,
+Actions require a capture younger than the configured bound (60 seconds by default) and unchanged process creation time, window,
 UIA runtime IDs, element properties and geometry. `recapture_required` means inspect the application
 and capture again. OCR-only and old unverified records remain readable but cannot authorize actions.
 An uncertain dispatch returns `action_outcome_unknown`; check its result before retrying.

@@ -4,8 +4,13 @@ Capture a desktop window and read its UI elements with physical-pixel coordinate
 accessibility tree first and OCR second. Clicking an element is optional, previewed by default and
 verified before it happens.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
+<!-- generated:badges -->
+[![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
+[![Version: v1.0.1](https://img.shields.io/badge/Version-v1.0.1-blue)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
+<!-- /generated:badges -->
 
 ## What It Is
 
@@ -27,16 +32,17 @@ It is not a web automation tool (use Playwright for a page's DOM) and not an ima
 /plugin install github:DaizeDong/screen-vision
 ```
 
-Windows capture needs only the standard library. Elements, OCR and annotation come from the
-optional packages in [requirements.txt](requirements.txt):
+Windows capture needs the standard library plus `jsonschema`, which validates the configuration.
+Elements, OCR and annotation come from the optional packages in [requirements.txt](requirements.txt):
 
 ```bash
 pip install -r requirements.txt
 ```
 
 Captures are written only to a private companion repository selected with `SCREEN_VISION_CONFIG`,
-resolved by the `fleet_guards` package. [DATA.md](DATA.md) covers initializing it, what a capture
-checks before reading pixels, retention and recovering from a failed capture. Contributors also run
+resolved by the `fleet_guards` package; the same companion holds the capture defaults and the
+action freshness bound, defined in [CONFIG.md](CONFIG.md). [DATA.md](DATA.md) covers initializing
+it, what a capture checks before reading pixels, retention and recovering from a failed capture. Contributors also run
 `git config core.hooksPath .githooks` so commits and pushes pass the privacy hooks.
 
 ## Limits
@@ -46,11 +52,12 @@ checks before reading pixels, retention and recovering from a failed capture. Co
 - UIA blind spots (Chromium or Electron without `--force-renderer-accessibility`, some Qt, canvas,
   games) fall back to OCR. A vision backend such as OmniParser is not bundled.
 - Reading an elevated (UAC) window requires running Python elevated.
-- An action needs a capture younger than 60 seconds whose target still matches; otherwise it asks
-  for a new capture.
+- An action needs a capture younger than the configured bound (60 seconds by default) whose target
+  still matches; otherwise it asks for a new capture.
 
-## Documents
+## Documentation
 
+- [CONFIG.md](CONFIG.md)
 - [PHILOSOPHY.md](PHILOSOPHY.md): what the skill optimizes for and the alternatives it rejects
 - [DATA.md](DATA.md): private capture storage
 - [ROADMAP.md](ROADMAP.md): committed planned work

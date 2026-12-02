@@ -1,0 +1,9 @@
+{
+  "transitions": [
+    {
+      "from": 0, "to": 1, "kind": "transform", "module": "0001_adopt_schema.py",
+      "summary": "Adopt config.schema.json; capture.py and click.py read their defaults from settings, and a data-only companion gains config/settings.json",
+      "legacy_markers": ["data/captures/*/capture.json"]
+    }
+  ]
+}

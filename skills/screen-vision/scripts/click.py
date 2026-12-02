@@ -9,8 +9,10 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _common as C
+import skill_config
 
-MAX_CAPTURE_AGE = 60.0
+# Set from settings /click/max_capture_age_seconds before any --confirm action (CONFIG.md).
+MAX_CAPTURE_AGE = None
 PATTERNS = (('Invoke', 'GetInvokePattern', 'Invoke'),
             ('Toggle', 'GetTogglePattern', 'Toggle'),
             ('SelectionItem', 'GetSelectionItemPattern', 'Select'),
@@ -34,6 +36,8 @@ def find_element(elements, eid):
 
 def validate_capture(el):
     try:
+        if MAX_CAPTURE_AGE is None:
+            raise ValueError('capture freshness bound is not loaded')
         age = time.time() - float(el['captured_at'])
         if not math.isfinite(age) or not 0 <= age <= MAX_CAPTURE_AGE:
             raise ValueError('capture is expired or has a future timestamp')
@@ -204,6 +208,14 @@ def main():
         print(json.dumps({'ok': True, 'acted': False, 'dry_run': True, 'method': 'preview',
                           'target': target, 'note': 'Preview does not validate current identity. --confirm rechecks it.'}))
         return 0
+    global MAX_CAPTURE_AGE
+    try:
+        MAX_CAPTURE_AGE = float(skill_config.load_config(__file__).get('settings', '/click/max_capture_age_seconds'))
+    except skill_config.ConfigProblem as exc:
+        print(json.dumps({'ok': False, 'acted': False, 'dry_run': False, 'error': 'config_invalid',
+                          'detail': str(exc), 'target': target,
+                          'next_step': 'Fix the companion configuration as the detail says, then retry.'}))
+        return 2
     try:
         method = act_on_element(el, args.method, args.button, args.double)
     except Exception as exc:

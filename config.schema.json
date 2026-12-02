@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skill-config:screen-vision",
+  "title": "Screen Vision Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "settings"
+  ],
+  "properties": {
+    "settings": {
+      "$ref": "#/$defs/settings"
+    }
+  },
+  "x-config": {
+    "schema_version": 1,
+    "skill": "screen-vision",
+    "discovery": {
+      "env": "SCREEN_VISION_CONFIG",
+      "sibling": "screen-vision-config"
+    },
+    "documents": {
+      "settings": {
+        "artifact": "config-settings"
+      }
+    },
+    "env": {
+      "DISPLAY": {
+        "type": "string",
+        "description": "Read on Linux to tell whether an X display is available for capture."
+      },
+      "WAYLAND_DISPLAY": {
+        "type": "string",
+        "description": "Read on Linux to detect Wayland, which can block silent capture."
+      }
+    },
+    "commands": {
+      "cli": "skills/screen-vision/scripts/config_cli.py"
+    }
+  },
+  "$defs": {
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Owner defaults for capture and the action freshness bound; any flag passed on one call still wins for that call.",
+      "required": [
+        "capture",
+        "click"
+      ],
+      "properties": {
+        "capture": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What capture.py reads and writes when a flag is not passed.",
+          "properties": {
+            "layers": {
+              "type": "array",
+              "default": [
+                "uia",
+                "ocr"
+              ],
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "uia",
+                  "ocr",
+                  "vision"
+                ]
+              },
+              "x-scope": "per-user",
+              "x-cli": "--layers",
+              "description": "Element layers to collect, in order; an empty list captures only the image.",
+              "x-doc": "On the command line the flag takes a comma list such as uia,ocr. vision only emits a not-bundled warning until a backend is supplied (reference/backends.md)."
+            },
+            "ocr_engine": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "winocr",
+                "rapidocr"
+              ],
+              "default": "auto",
+              "x-scope": "per-machine",
+              "x-cli": "--ocr-engine",
+              "description": "OCR engine for text the accessibility tree does not expose; auto picks winocr on Windows when it and Pillow are installed, otherwise rapidocr."
+            },
+            "max_depth": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 50,
+              "x-scope": "shared",
+              "x-cli": "--max-depth",
+              "description": "How deep the UIA walk descends below the captured window."
+            },
+            "annotate": {
+              "type": "boolean",
+              "default": true,
+              "x-scope": "per-user",
+              "x-cli": "--annotate",
+              "description": "Write the numbered Set-of-Mark annotated.png beside the capture (needs Pillow)."
+            },
+            "summary_n": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000,
+              "default": 30,
+              "x-scope": "per-user",
+              "x-cli": "--summary-n",
+              "description": "How many elements, largest first, the printed summary lists; elements.json always holds all of them."
+            }
+          }
+        },
+        "click": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What click.py --confirm accepts before it acts.",
+          "properties": {
+            "max_capture_age_seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 600,
+              "default": 60,
+              "x-scope": "shared",
+              "description": "Oldest capture an action may use; an older or future-dated capture is refused and must be retaken.",
+              "x-doc": "Read only on --confirm; a preview never checks freshness. Raising it widens the window in which the screen can change between capture and action."
+            }
+          }
+        }
+      }
+    }
+  }
+}

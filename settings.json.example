@@ -1,0 +1,15 @@
+{
+  "capture": {
+    "layers": [
+      "uia",
+      "ocr"
+    ],
+    "ocr_engine": "auto",
+    "max_depth": 50,
+    "annotate": true,
+    "summary_n": 30
+  },
+  "click": {
+    "max_capture_age_seconds": 60
+  }
+}

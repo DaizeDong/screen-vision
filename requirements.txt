@@ -1,7 +1,11 @@
 # screen-vision Python packages for additional capabilities.
-# Windows GDI capture and PNG writing use the Python standard library.
+# Windows GDI capture and PNG writing use the Python standard library; the fleet_guards package
+# (not on PyPI) resolves the private companion.
 # Confirmed actions require uiautomation on Windows.
 # Install the packages below for the capabilities you need.
+
+# Required: the configuration loader validates the companion's settings against config.schema.json
+jsonschema>=4.17
 
 # Recommended core: structured elements + fast/cross-platform capture + annotation
 uiautomation>=2.0 ; platform_system == "Windows"   # UIA element tree (the primary read path)

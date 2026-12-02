@@ -1,8 +1,0 @@
-{
-  "selected": {
-    "DATA.md": {"why": "users must initialize the private capture companion and recover failed captures", "watch": ["skills/screen-vision/scripts/artifact_store.py"]},
-    "ROADMAP.md": {"why": "committed public work"}
-  },
-  "pending": {},
-  "declined": {}
-}

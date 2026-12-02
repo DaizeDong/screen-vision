@@ -12,13 +12,15 @@ The tool stays uninitialized until a capture is needed. Before the first capture
 
 1. Create a private remote for the companion (for example `screen-vision-config`) and clone it.
    The remote must be private before any real capture lands in it.
-2. Create its `data/` directory.
-3. Point the tool at it with `SCREEN_VISION_CONFIG=<companion clone>`, or at the exact directory
-   with `SCREEN_VISION_DATA_DIR=<companion clone>/data`.
-4. Install the `fleet_guards` package that resolves it: clone
-   [fleet-guards](https://github.com/DaizeDong/fleet-guards), record it with
-   `git config --global fleet.guards <checkout>`, then run
+2. Install `jsonschema` from [requirements.txt](requirements.txt) and the `fleet_guards` package
+   that resolves the companion: clone [fleet-guards](https://github.com/DaizeDong/fleet-guards),
+   record it with `git config --global fleet.guards <checkout>`, then run
    `pip install -e "$(git config --get fleet.guards)"`.
+3. Run `python skills/screen-vision/scripts/config_cli.py init --config-dir <companion clone>`. It
+   writes the resolver marker, the configuration stamp, `.gitignore` and `data/`; every setting
+   starts at its default ([CONFIG.md](CONFIG.md)).
+4. Point the tool at it with `SCREEN_VISION_CONFIG=<companion clone>`, or at the exact directory
+   with `SCREEN_VISION_DATA_DIR=<companion clone>/data`.
 
 The resolver tries `SCREEN_VISION_DATA_DIR`, then `data/` under `SCREEN_VISION_CONFIG`, then
 `data/` under a sibling `screen-vision-config` clone that proves it is this tool's companion.
@@ -42,8 +44,8 @@ directory, but only one directly beneath `data/captures/`.
 Keep a capture set while the current task, a pending action or a deliberately selected final
 deliverable still needs it; the per-artifact rules are in the contract. `annotated.png` and
 `ocr-input.png` are rebuildable intermediates and go first. A saved observation never authorizes a
-later action: `click.py` always rechecks the current identity and refuses captures older than 60
-seconds.
+later action: `click.py` always rechecks the current identity and refuses captures older than
+`settings /click/max_capture_age_seconds` (60 seconds by default).
 
 ## Failed Captures
 

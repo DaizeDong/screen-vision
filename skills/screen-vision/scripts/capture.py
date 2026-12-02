@@ -8,8 +8,11 @@ Pipeline: L0 DPI-aware (auto) -> L1 capture (mss/GDI) -> L2a UIA tree -> L2b OCR
 Usage:
   python capture.py [--target all|monitor:<i>|window:"<title>"|hwnd:<n>|region:l,t,w,h]
                     [--layers uia,ocr,vision] [--ocr-engine auto|winocr|rapidocr]
-                    [--max-depth 50] [--clickable-only] [--out-dir DIR]
-                    [--annotate true|false] [--summary-n 30] [--json-stdout]
+                    [--max-depth N] [--clickable-only] [--out-dir DIR]
+                    [--annotate true|false] [--summary-n N] [--json-stdout]
+
+Flags that are not passed take the companion's settings /capture values, whose defaults
+are in CONFIG.md.
 
 Degrades gracefully: missing libs become warnings, never crashes. stdout is a
 compact JSON summary + artifact paths; the full element list is written to disk.
@@ -24,6 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _common as C  # noqa: E402
 import pure_ops as P  # noqa: E402  (pure-stdlib helpers: black-retry, region-OCR)
 from artifact_store import artifact_directory, authorize_capture_artifact
+import skill_config  # noqa: E402
 
 CLICKABLE_TYPES = {
     "button", "menuitem", "checkbox", "radiobutton", "tabitem", "listitem",
@@ -437,30 +441,50 @@ def main():
         return 2
 
 
+def _layer_list(text):
+    """The --layers comma list as a list; an empty value selects image-only capture."""
+    return [x.strip() for x in text.split(",") if x.strip()]
+
+
 def capture_main():
-    ap = argparse.ArgumentParser(description="Screenshot + read on-screen UI elements (read-only).")
+    ap = argparse.ArgumentParser(description="Screenshot + read on-screen UI elements (read-only).",
+                                 argument_default=argparse.SUPPRESS)
     ap.add_argument("--target", default="all")
-    ap.add_argument("--allow-full-screen-fallback", action="store_true",
+    ap.add_argument("--allow-full-screen-fallback", action="store_true", default=False,
                     help="Explicitly allow invalid narrow targets to capture the whole desktop.")
-    ap.add_argument("--layers", default="uia,ocr",
+    ap.add_argument("--layers", type=_layer_list,
                     help="Comma-separated uia,ocr,vision; an empty value captures only the image.")
-    ap.add_argument("--ocr-engine", default="auto", choices=["auto", "winocr", "rapidocr"])
-    ap.add_argument("--max-depth", type=int, default=50)
-    ap.add_argument("--clickable-only", action="store_true")
+    ap.add_argument("--ocr-engine", choices=["auto", "winocr", "rapidocr"])
+    ap.add_argument("--max-depth", type=int)
+    ap.add_argument("--clickable-only", action="store_true", default=False)
     ap.add_argument("--out-dir", default="")
-    ap.add_argument("--annotate", default="true", choices=["true", "false"])
-    ap.add_argument("--summary-n", type=int, default=30)
-    ap.add_argument("--json-stdout", action="store_true")
+    ap.add_argument("--annotate", choices=["true", "false"])
+    ap.add_argument("--summary-n", type=int)
+    ap.add_argument("--json-stdout", action="store_true", default=False)
     a = ap.parse_args()
 
-    warnings = []
-    layers = [x.strip() for x in a.layers.split(",") if x.strip()]
-    unknown = sorted(set(layers) - {"uia", "ocr", "vision"})
+    unknown = sorted(set(getattr(a, "layers", [])) - {"uia", "ocr", "vision"})
     if unknown:
         print(json.dumps({"ok": False, "error": "invalid_layers",
                           "unsupported_layers": unknown,
                           "detail": "Use uia,ocr,vision or an empty value for image-only capture."}))
         return 2
+    try:
+        cfg = skill_config.load_config(__file__, cli=vars(a))
+    except skill_config.Uninitialized as exc:
+        print(json.dumps({"ok": False, "error": "artifact_store_unavailable", "detail": str(exc),
+                          "next_step": "Configure the private companion (SCREEN_VISION_CONFIG) before capture."}))
+        return 2
+    except skill_config.ConfigProblem as exc:
+        print(json.dumps({"ok": False, "error": "config_invalid", "detail": str(exc),
+                          "next_step": "Fix the companion configuration as the detail says, then retry."}))
+        return 2
+    opts = cfg.get("settings", "/capture")
+    layers = list(opts["layers"])
+    a.ocr_engine, a.max_depth, a.summary_n = opts["ocr_engine"], opts["max_depth"], opts["summary_n"]
+    a.annotate = "true" if opts["annotate"] else "false"
+
+    warnings = []
     try:
         C.require_physical_coordinates()
     except RuntimeError as exc:

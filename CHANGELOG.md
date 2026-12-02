@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [1.1.1] - 2026-12-02
+
+### Fixed
+
+- The vendored configuration loader reads binary secret files without failing, and the `migrate` undo command removes moved directories recursively.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added

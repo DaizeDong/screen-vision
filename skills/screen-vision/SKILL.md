@@ -7,18 +7,13 @@ description: Screenshot and read on-screen UI elements/buttons with pixel coordi
 
 ## Why it works this way
 
-- **Accessibility first, OCR for the rest.** UIA publishes names, types, states and rectangles, so
-  reading it avoids estimating them from pixels (the hybrid UIA plus vision pattern of Microsoft
-  UFO2). OCR runs only on pixels outside named UIA Text rectangles, and UIA wins any overlap above
-  IoU 0.10. Custom-drawn controls and incomplete trees stay explicit limits, not silent gaps.
-- **The model picks an id, the script owns the coordinate.** Capture returns a Set-of-Mark image and
-  an element list sharing numeric ids (the OmniParser pattern). Before any action the script
-  re-resolves that id's UIA identity and prefers coordinate-free patterns, so stale geometry or a
-  model's spatial guess never reaches the mouse.
-- **Coordinates are only valid in a verified DPI context.** Windows virtualizes coordinates for
-  processes that are not per-monitor aware, and no fixed offset fixes changing monitor scales.
-- **Observing never authorizes acting.** Capture and click are separate commands; click previews by
-  default. A failed observation is reported as such, never as an empty screen.
+- **Accessibility first, OCR for the rest.** UIA wins any overlap above IoU 0.10; OCR reads only
+  pixels outside named UIA Text rectangles.
+- **The model picks an id, the script owns the coordinate.** Never act on a raw x/y.
+- **Coordinates are valid only in a verified DPI context.**
+- **Observing never authorizes acting**, and a failed observation is reported, never an empty screen.
+
+Reasons and rejected alternatives: [PHILOSOPHY.md](../../PHILOSOPHY.md).
 
 ## When to use / when to stop
 

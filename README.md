@@ -14,8 +14,8 @@ apps, Electron, games and remote desktops. Each call is one capture, parse and r
 resident server. `probe.py` reports what the host can do, `capture.py` writes a screenshot, an
 optional numbered overlay and an element list, and `click.py` acts on an element by id.
 
-The workflow, the reasoning behind it and the hard rules are in
-[SKILL.md](skills/screen-vision/SKILL.md). Output fields and action checks are in
+The workflow and the hard rules are in [SKILL.md](skills/screen-vision/SKILL.md); why it works
+this way, and what it refuses to trade away, is in [PHILOSOPHY.md](PHILOSOPHY.md). Output fields and action checks are in
 [schema.md](skills/screen-vision/reference/schema.md); backends and platform caveats are in
 [backends.md](skills/screen-vision/reference/backends.md).
 
@@ -34,11 +34,9 @@ optional packages in [requirements.txt](requirements.txt):
 pip install -r requirements.txt
 ```
 
-Captures are written only to a private companion clone, selected with `SCREEN_VISION_CONFIG`; its
-layout and retention are declared in [storage.contract.json](storage.contract.json). Storage is
-resolved by the `fleet_guards` package: clone [fleet-guards](https://github.com/DaizeDong/fleet-guards),
-record it with `git config --global fleet.guards <checkout>`, then run
-`pip install -e "$(git config --get fleet.guards)"`. Contributors also run
+Captures are written only to a private companion repository selected with `SCREEN_VISION_CONFIG`,
+resolved by the `fleet_guards` package. [DATA.md](DATA.md) covers initializing it, what a capture
+checks before reading pixels, retention and recovering from a failed capture. Contributors also run
 `git config core.hooksPath .githooks` so commits and pushes pass the privacy hooks.
 
 ## Limits
@@ -51,7 +49,12 @@ record it with `git config --global fleet.guards <checkout>`, then run
 - An action needs a capture younger than 60 seconds whose target still matches; otherwise it asks
   for a new capture.
 
-Release notes are in [CHANGELOG.md](CHANGELOG.md).
+## Documents
+
+- [PHILOSOPHY.md](PHILOSOPHY.md): what the skill optimizes for and the alternatives it rejects
+- [DATA.md](DATA.md): private capture storage
+- [ROADMAP.md](ROADMAP.md): committed planned work
+- [CHANGELOG.md](CHANGELOG.md): release notes
 
 ## Acknowledgements and Citation
 

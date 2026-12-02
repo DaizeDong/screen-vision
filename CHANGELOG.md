@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [1.0.1] - 2026-12-02
+
+### Changed
+- SKILL.md states each design rule as a short imperative and links PHILOSOPHY.md for the reasons and rejected alternatives.
+- The README links the design philosophy, private storage guide and roadmap; storage setup, admission checks, retention and failed-capture recovery are in DATA.md.
+
 ## [1.0.0] - 2026-12-01
 
 Changes since `a487204`; earlier history is in git.

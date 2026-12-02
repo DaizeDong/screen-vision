@@ -54,8 +54,8 @@ scaling coordinates by a measured factor.
 
 ### A Stale Target Is Refused, Not Guessed
 
-Layouts move between capture and action. An action requires a capture younger than 60 seconds and
-an unchanged process creation time, window, UIA runtime identity, element properties and geometry.
+Layouts move between capture and action. An action requires a capture younger than the owner's
+configured bound (60 seconds by default, never more than 600) and an unchanged process creation time, window, UIA runtime identity, element properties and geometry.
 Any mismatch returns `recapture_required`, and an uncertain dispatch returns
 `action_outcome_unknown` so the agent inspects the application before retrying. OCR-only records
 can be read but never authorize an action, because text in pixels carries no identity. Rejected

@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [1.1.2] - 2026-12-02
+
+### Added
+
+- Simplified Chinese copies of the reader documents: README_CN.md, PHILOSOPHY_CN.md and DATA_CN.md, each with an English and Simplified Chinese switcher at the top. `.skill-profile.json` records `creator_language` as `zh-CN` and pairs PHILOSOPHY.md and DATA.md.
+
+### Changed
+
+- README install and documentation lists are generated blocks, rendered in both languages.
+
 ## [1.1.1] - 2026-12-02
 
 ### Fixed

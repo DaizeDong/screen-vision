@@ -1,5 +1,9 @@
 # Private Capture Storage
 
+<!-- generated:languages -->
+**English** | [简体中文](DATA_CN.md)
+<!-- /generated:languages -->
+
 Captures are real screen pixels and UI observations, so they are written only to a private,
 versioned companion repository and never to this repository or a temporary directory. Each
 artifact's path, producer, consumer and retention rule are declared in

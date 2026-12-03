@@ -1,5 +1,9 @@
 # screen-vision Design Philosophy
 
+<!-- generated:languages -->
+**English** | [简体中文](PHILOSOPHY_CN.md)
+<!-- /generated:languages -->
+
 screen-vision optimizes for one thing: when an agent acts on a desktop control, it acts on the
 control it meant, at the coordinate the screen actually uses. Reading the screen is the cheap part;
 a confident wrong answer about what is there, or a click that lands on a different control, is the

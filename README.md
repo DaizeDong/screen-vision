@@ -1,5 +1,9 @@
 # screen-vision
 
+<!-- generated:languages -->
+**English** | [简体中文](README_CN.md)
+<!-- /generated:languages -->
+
 Capture a desktop window and read its UI elements with physical-pixel coordinates, from the
 accessibility tree first and OCR second. Clicking an element is optional, previewed by default and
 verified before it happens.
@@ -28,9 +32,11 @@ It is not a web automation tool (use Playwright for a page's DOM) and not an ima
 
 ## Install
 
+<!-- generated:install -->
 ```text
 /plugin install github:DaizeDong/screen-vision
 ```
+<!-- /generated:install -->
 
 Windows capture needs the standard library plus `jsonschema`, which validates the configuration.
 Elements, OCR and annotation come from the optional packages in [requirements.txt](requirements.txt):
@@ -57,11 +63,12 @@ it, what a capture checks before reading pixels, retention and recovering from a
 
 ## Documentation
 
+<!-- generated:docs -->
 - [CONFIG.md](CONFIG.md)
-- [PHILOSOPHY.md](PHILOSOPHY.md): what the skill optimizes for and the alternatives it rejects
-- [DATA.md](DATA.md): private capture storage
-- [ROADMAP.md](ROADMAP.md): committed planned work
-- [CHANGELOG.md](CHANGELOG.md): release notes
+- [DATA.md](DATA.md)
+- [PHILOSOPHY.md](PHILOSOPHY.md)
+- [ROADMAP.md](ROADMAP.md)
+<!-- /generated:docs -->
 
 ## Acknowledgements and Citation
 

@@ -7,7 +7,7 @@ To upgrade a companion after a release, run `python skills/screen-vision/scripts
 ## First Setup
 
 <!-- generated:config-setup -->
-Discovery: `--config-dir`, then `SCREEN_VISION_CONFIG`, then `SCREEN_VISION_DATA_DIR` when it ends in `data`, then a proven sibling `screen-vision-config`.
+Discovery: `--config-dir`, then `SCREEN_VISION_CONFIG`, then a proven sibling `screen-vision-config`; `SCREEN_VISION_DATA_DIR` is retired and refused.
 
 ```bash
 python skills/screen-vision/scripts/config_cli.py init --config-dir <private-clone>

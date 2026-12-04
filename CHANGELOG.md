@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [2.0.0] - 2026-12-04
+
+### Changed
+
+- The companion follows `layout.json`, one tree with a description on every node; `storage.contract.json` is gone. Code asks for a node by address through `fleet_guards.runtime.layout`.
+- Captures are `data/captures/<id>/` units (frame, elements, receipt, optional annotation). New ids are the UTC time plus a random suffix; `--capture-id` names one (`--out-dir` stays as an alias). Older `run-<hex>` folders keep their paths.
+- The masked OCR input moves to the machine-local root (`ocr-input` node) and is never versioned.
+- The stored `capture.json` names its files relative to the capture folder and records `capture_id`; stdout keeps absolute paths.
+- `SCREEN_VISION_DATA_DIR` is refused; point `SCREEN_VISION_CONFIG` at the companion root.
+- Vendored config loader v2.
+
+### Upgrade
+
+Config schema 2. Run `config_cli.py migrate`, then `--apply`, regenerate the companion README with skill-smith's `companion_readme.py`, and commit in the companion.
+
 ## [1.1.2] - 2026-12-02
 
 ### Added

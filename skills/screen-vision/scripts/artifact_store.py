@@ -1,39 +1,55 @@
-"""Explicit-only capture storage selection with path-only destination checks.
+"""Capture storage by layout.json address, with path-only destination checks.
 
-No Git or GitHub call runs at capture time. The configured companion data directory must
-exist and sit outside this tool's worktree; every capture artifact must be a declared leaf in
-one new directory directly beneath data/captures/, with no `.git` component and no symlink or
-junction on its path. Keeping DATA out of public repositories is enforced at commit and push
-time by the hooks.
+Code names a node (`capture-frame`, `capture-elements`, `capture-manifest`, `capture-annotated`,
+`ocr-input`) and a capture id; layout.json at the repository root decides where it lives. The
+companion is found through fleet_guards.runtime (SCREEN_VISION_CONFIG, then the proven sibling
+screen-vision-config); there is no in-repository or home fallback. No Git or GitHub call runs at
+capture time: a capture requires that the companion sits outside this tool's worktree and that
+every output path is owned by a declared node, with no `.git` component and no symlink or
+junction on its path. Keeping DATA out of public repositories is enforced at commit and push time
+by the hooks.
 """
+import datetime
 import os
+import uuid
 from functools import lru_cache
 from pathlib import Path
-import uuid
 
 TOOL_ROOT = Path(__file__).resolve().parents[3]
-
-ARTIFACT_NAMES = frozenset({
-    'screen.png', 'capture.json', 'elements.json', 'annotated.png', 'ocr-input.png',
-    'capture.json.tmp', 'elements.json.tmp',
-})
+CAPTURE_PARTS = ('capture-frame', 'capture-elements', 'capture-manifest', 'capture-annotated')
+STAGED = ('capture-elements', 'capture-manifest')  # written through a sibling <name>.tmp
+WRITABLE = CAPTURE_PARTS + ('ocr-input',)
+INSTALL = 'fleet_guards is not installed; run: pip install -e "$(git config --get fleet.guards)"'
 
 
 @lru_cache(maxsize=None)
-def _path_rules():
-    """The fleet_guards storage_contract module, loaded once per process."""
+def _runtime():
     try:
-        from fleet_guards.runtime import storage_contract
+        from fleet_guards import runtime
     except ImportError as exc:
-        raise RuntimeError('fleet_guards is not installed; run: pip install -e "$(git config --get fleet.guards)"') from exc
-    return storage_contract()
+        raise RuntimeError(INSTALL) from exc
+    return runtime
+
+
+@lru_cache(maxsize=None)
+def _layout():
+    """The compiled layout bound to the companion; raises with setup guidance when there is none."""
+    try:
+        lay = _runtime().layout(source_root=str(TOOL_ROOT))
+        root = lay.companion_root(required=False)
+    except Exception as exc:
+        raise RuntimeError('Capture storage refused: ' + str(exc)) from exc
+    if root is None:
+        raise RuntimeError('Uninitialized: set SCREEN_VISION_CONFIG to a private companion clone '
+                           '(see DATA.md).')
+    _check_root(Path(root))
+    return lay
 
 
 def _no_links(path, *, allow_missing=False):
     """Refuse a symlink or junction anywhere on the lexical path (fleet_guards helper)."""
-    module = _path_rules()
     try:
-        return module.no_links(path, allow_missing=allow_missing)
+        return _runtime().storage_contract().no_links(path, allow_missing=allow_missing)
     except ValueError as exc:
         raise RuntimeError('Capture storage topology refused: ' + str(exc)) from exc
 
@@ -66,65 +82,72 @@ def _overlaps_tool_root(base):
     return real_base.is_relative_to(real_root) or real_root.is_relative_to(real_base)
 
 
-def _data_base():
-    """The companion data directory from the shared resolver; raises with init guidance when missing."""
-    try:
-        from fleet_guards.runtime import companion_resolver
-    except ImportError as exc:
-        raise RuntimeError('fleet_guards is not installed; run: pip install -e "$(git config --get fleet.guards)"') from exc
-    try:
-        root = companion_resolver(source_root=TOOL_ROOT).resolve_data_dir('screen-vision')
-    except Exception as exc:
-        raise RuntimeError('Capture storage refused: ' + str(exc)) from exc
-    if root is None:
-        raise RuntimeError('Uninitialized: set SCREEN_VISION_CONFIG to a private companion clone '
-                           'and create its data directory (see storage.contract.json).')
-    base = Path(root)
-    _no_links(base)
-    base = base.absolute()
-    if _reserved(base):
+def _check_root(root):
+    _no_links(root)
+    if _reserved(root.absolute()):
         raise RuntimeError('Artifact path contains reserved or ambiguous components.')
-    if base.name != 'data':
-        raise RuntimeError('Capture storage must use the companion data/ directory declared by the tool.')
-    if _overlaps_tool_root(base):
-        raise RuntimeError('Artifacts must be outside the tool worktree.')
-    return base
+    if _overlaps_tool_root(root.absolute()):
+        raise RuntimeError('The companion must sit outside the tool worktree.')
 
 
-def authorize_capture_artifact(requested, base=None):
-    """Admit only this producer's declared capture leaves. Path-only; preserves lexical paths.
+def new_capture_id():
+    """A sortable, collision-safe capture id: UTC time plus a random suffix."""
+    now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S')
+    return '%s-%s' % (now, uuid.uuid4().hex[:8])
 
-    `base` is the data directory a caller already checked with `_data_base()`; without it the
-    base is checked here.
+
+def capture_directory(requested=''):
+    """(capture id, directory) of a new capture unit; the directory is not created here.
+
+    `requested` is an optional capture id, or a path whose parent is the captures folder.
     """
+    lay = _layout()
+    captures = lay.path('captures', capture='x').parent
+    if requested:
+        given = Path(requested).expanduser()
+        if len(given.parts) > 1 or given.is_absolute():
+            if given.absolute().parent != captures:
+                raise RuntimeError('Capture output must be one new folder directly beneath %s.' % captures)
+        capture_id = given.name
+    else:
+        capture_id = new_capture_id()
+    try:
+        candidate = lay.path('captures', capture=capture_id)
+    except Exception as exc:
+        raise RuntimeError('Capture id refused: ' + str(exc)) from exc
+    if _reserved(candidate):
+        raise RuntimeError('Artifact path contains reserved or ambiguous components.')
+    _no_links(candidate, allow_missing=True)
+    if os.path.lexists(candidate):
+        raise RuntimeError('Capture output directory already exists; choose a new capture id.')
+    for address in CAPTURE_PARTS:
+        authorize_capture_artifact(artifact_path(address, capture_id))
+    return capture_id, candidate
+
+
+def artifact_path(address, capture_id):
+    """The path of one capture part, or of the machine-local OCR input, for a capture id."""
+    if address not in WRITABLE:
+        raise RuntimeError('Undeclared capture artifact %s.' % address)
+    return _layout().path(address, capture=capture_id)
+
+
+def authorize_capture_artifact(requested):
+    """Admit only a path a declared capture node owns (or its .tmp staging). Path-only."""
     path = Path(requested).expanduser().absolute()
-    if path.name not in ARTIFACT_NAMES:
-        raise RuntimeError('Undeclared capture artifact filename.')
-    base = base or _data_base()
+    lay = _layout()
+    owned = path.with_name(path.name[:-4]) if path.name.endswith('.tmp') else path
+    found = lay.owner(owned)
+    if not found or found[0] not in WRITABLE or (owned != path and found[0] not in STAGED):
+        raise RuntimeError('Undeclared capture artifact path.')
     if _reserved(path):
         raise RuntimeError('Artifact path contains reserved or ambiguous components.')
-    if path.parent.parent != base / 'captures':
-        raise RuntimeError('Capture artifacts must sit in one directory directly beneath data/captures/.')
     _no_links(path, allow_missing=True)
     return path
 
 
-def artifact_directory(requested=''):
-    """Return a new capture directory beneath the configured companion's data/captures/."""
-    base = _data_base()
-    candidate = Path(requested).expanduser() if requested else base / 'captures' / ('run-' + uuid.uuid4().hex)
-    if requested and not candidate.is_absolute():
-        candidate = base / candidate
-    if _reserved(candidate):
-        raise RuntimeError('Artifact path contains reserved or ambiguous components.')
-    _no_links(candidate, allow_missing=True)
-    candidate = candidate.absolute()
-    if not candidate.is_relative_to(base):
-        raise RuntimeError('Artifact path must stay within the configured private data directory.')
-    if candidate.parent != base / 'captures':
-        raise RuntimeError('Capture output must be one new directory directly beneath data/captures/.')
-    if os.path.lexists(candidate):
-        raise RuntimeError('Capture output directory already exists; choose a new output directory.')
-    for name in ('screen.png', 'capture.json', 'elements.json', 'capture.json.tmp', 'elements.json.tmp'):
-        authorize_capture_artifact(candidate / name, base)
-    return candidate
+def prepare_local(address, capture_id):
+    """The machine-local path of a losable intermediate, with its parent folder created."""
+    path = _layout().write_path(address, capture=capture_id)
+    authorize_capture_artifact(path)
+    return path

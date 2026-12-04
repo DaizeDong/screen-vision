@@ -1,9 +1,6 @@
 {
   "transitions": [
-    {
-      "from": 0, "to": 1, "kind": "transform", "module": "0001_adopt_schema.py",
-      "summary": "Adopt config.schema.json; capture.py and click.py read their defaults from settings, and a data-only companion gains config/settings.json",
-      "legacy_markers": ["data/captures/*/capture.json"]
-    }
+    {"from": 0, "to": 1, "kind": "transform", "module": "0001_adopt_schema.py", "summary": "Adopt config.schema.json; capture.py and click.py read their defaults from settings, and a data-only companion gains config/settings.json", "legacy_markers": ["data/captures/*/capture.json"]},
+    {"from": 1, "to": 2, "kind": "layout", "layout": "v2.json", "summary": "Adopt layout.json: the companion follows one tree with a description on every node; captures keep their folders, the OCR intermediate moves to the machine-local root, and the placeholder goes", "data_moves": [], "data_deletes": ["data/captures/.gitkeep"]}
   ]
 }

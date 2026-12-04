@@ -1,0 +1,60 @@
+{
+  "layout_version": 2,
+  "skill": "screen-vision",
+  "companion": {
+    "config": {
+      "nodes": {
+        "settings": {
+          "path": "settings.json",
+          "format": "json",
+          "description": "Capture defaults (layers, OCR engine, UIA depth, annotation, summary size) and the action freshness bound; overrides only."
+        }
+      }
+    },
+    "data": {
+      "nodes": {
+        "captures": {
+          "path": "captures",
+          "each": "{capture}",
+          "params": {"capture": "[a-z0-9][a-z0-9-]*"},
+          "description": "One folder per capture: the frame and what was observed in it. Kept while a task, a pending action or a chosen deliverable needs it; a saved capture never authorizes a later action.",
+          "nodes": {
+            "capture-frame": {
+              "path": "screen.png",
+              "format": "binary",
+              "description": "The captured frame, in physical pixels of the resolved target."
+            },
+            "capture-elements": {
+              "path": "elements.json",
+              "format": "json",
+              "schema": "skills/screen-vision/reference/schema.md: element JSON schema",
+              "description": "Every UIA and OCR element observed in the frame, with ids, rectangles and identity; click.py reads it."
+            },
+            "capture-manifest": {
+              "path": "capture.json",
+              "format": "json",
+              "schema": "skills/screen-vision/reference/schema.md: capture receipt",
+              "description": "The capture receipt: requested and resolved scope, time, backend, monitor, counts and warnings; written last, so its presence marks a complete capture."
+            },
+            "capture-annotated": {
+              "path": "annotated.png",
+              "format": "binary",
+              "description": "Optional numbered Set-of-Mark view of the frame; can be redrawn from the frame and elements."
+            }
+          }
+        }
+      }
+    }
+  },
+  "local": {
+    "nodes": {
+      "ocr-input": {
+        "path": "ocr-input",
+        "entry": "{capture}.png",
+        "params": {"capture": "[a-z0-9][a-z0-9-]*"},
+        "format": "binary",
+        "description": "The cropped, masked image the OCR stage reads, one per capture; an intermediate that is never versioned and can be deleted once the capture is done."
+      }
+    }
+  }
+}

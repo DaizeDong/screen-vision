@@ -1,6 +1,6 @@
 # Configuration
 
-Everything screen-vision reads from its private companion. The schema is [config.schema.json](config.schema.json); the blocks below are generated from it, the storage contract and the migrations, and the prose around them covers workflows.
+Everything screen-vision reads from its private companion. The schema is [config.schema.json](config.schema.json); the blocks below are generated from it, layout.json and the migrations, and the prose around them covers workflows.
 
 To upgrade a companion after a release, run `python skills/screen-vision/scripts/config_cli.py migrate`, read the plan, then rerun it with `--apply` and commit in the companion.
 
@@ -68,4 +68,5 @@ No secrets are declared.
 
 <!-- generated:config-versions -->
 - Schema 1 (transform): Adopt config.schema.json; capture.py and click.py read their defaults from settings, and a data-only companion gains config/settings.json.
+- Schema 2 (layout): Adopt layout.json: the companion follows one tree with a description on every node; captures keep their folders, the OCR intermediate moves to the machine-local root, and the placeholder goes.
 <!-- /generated:config-versions -->

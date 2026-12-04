@@ -14,8 +14,8 @@ expensive one. Every principle below trades some convenience or coverage for tha
 - An observation never authorizes an action. Acting needs a separate command, an explicit
   `--confirm`, and a fresh identity check of the target.
 - A failed or partial observation is reported as failed or partial, never as an empty screen.
-- Real screenshots and UI observations stay in a private companion, never in this repository or a
-  temporary directory.
+- Real screenshots and UI observations stay in a private companion, and the masked OCR input in the
+  skill's machine-local root; none goes into this repository or a temporary directory.
 
 ## Boundaries
 

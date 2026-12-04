@@ -4,6 +4,7 @@
     "DATA.md": {
       "why": "users must initialize the private capture companion and recover failed captures",
       "watch": [
+        "layout.json",
         "skills/screen-vision/scripts/artifact_store.py"
       ]
     },

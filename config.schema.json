@@ -13,7 +13,7 @@
     }
   },
   "x-config": {
-    "schema_version": 1,
+    "schema_version": 2,
     "skill": "screen-vision",
     "discovery": {
       "env": "SCREEN_VISION_CONFIG",
@@ -21,7 +21,7 @@
     },
     "documents": {
       "settings": {
-        "artifact": "config-settings"
+        "node": "settings"
       }
     },
     "env": {

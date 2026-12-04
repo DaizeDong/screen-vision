@@ -8,7 +8,7 @@ Pipeline: L0 DPI-aware (auto) -> L1 capture (mss/GDI) -> L2a UIA tree -> L2b OCR
 Usage:
   python capture.py [--target all|monitor:<i>|window:"<title>"|hwnd:<n>|region:l,t,w,h]
                     [--layers uia,ocr,vision] [--ocr-engine auto|winocr|rapidocr]
-                    [--max-depth N] [--clickable-only] [--out-dir DIR]
+                    [--max-depth N] [--clickable-only] [--capture-id ID]
                     [--annotate true|false] [--summary-n N] [--json-stdout]
 
 Flags that are not passed take the companion's settings /capture values, whose defaults
@@ -26,7 +26,8 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _common as C  # noqa: E402
 import pure_ops as P  # noqa: E402  (pure-stdlib helpers: black-retry, region-OCR)
-from artifact_store import artifact_directory, authorize_capture_artifact
+from artifact_store import (artifact_path, authorize_capture_artifact, capture_directory,
+                            prepare_local)
 import skill_config  # noqa: E402
 
 CLICKABLE_TYPES = {
@@ -457,7 +458,8 @@ def capture_main():
     ap.add_argument("--ocr-engine", choices=["auto", "winocr", "rapidocr"])
     ap.add_argument("--max-depth", type=int)
     ap.add_argument("--clickable-only", action="store_true", default=False)
-    ap.add_argument("--out-dir", default="")
+    ap.add_argument("--capture-id", "--out-dir", dest="out_dir", default="",
+                    help="Name the new capture folder (default: UTC time plus a random suffix).")
     ap.add_argument("--annotate", choices=["true", "false"])
     ap.add_argument("--summary-n", type=int)
     ap.add_argument("--json-stdout", action="store_true", default=False)
@@ -526,11 +528,10 @@ def capture_main():
         return 3
 
     try:
-        out_dir = str(artifact_directory(a.out_dir))
-        if 'ocr' in layers:
-            authorize_capture_artifact(os.path.join(out_dir, 'ocr-input.png'))
-        if a.annotate == 'true':
-            authorize_capture_artifact(os.path.join(out_dir, 'annotated.png'))
+        capture_id, out_dir = capture_directory(a.out_dir)
+        paths = {name: str(artifact_path(name, capture_id)) for name in
+                 ("capture-frame", "capture-elements", "capture-manifest", "capture-annotated")}
+        out_dir.parent.mkdir(parents=True, exist_ok=True)
         os.makedirs(out_dir, exist_ok=False)
     except (RuntimeError, OSError) as exc:
         print(json.dumps({"ok": False, "error": "artifact_store_unavailable", "detail": str(exc),
@@ -560,7 +561,7 @@ def capture_main():
     if _cap["attempts"] > 1:
         warnings.append("capture: re-grabbed %d extra time(s) after a near-black frame "
                         "(ARCH 1.3 black-screen auto-retry)" % (_cap["attempts"] - 1))
-    screen_png = os.path.join(out_dir, "screen.png")
+    screen_png = paths["capture-frame"]
     persist_artifact(screen_png, lambda: C.write_png(screen_png, rgb, w, h))
     blk = C.blackness(rgb, w, h)
     if blk > 0.98:
@@ -590,7 +591,7 @@ def capture_main():
                             "(ARCH 1.5: no blind full-screen OCR)")
         else:
             pixels, ocr_w, ocr_h, ocr_origin = P.ocr_pixels(rgb, w, h, origin, ocr_regions)
-            ocr_png = os.path.join(out_dir, "ocr-input.png")
+            ocr_png = str(prepare_local("ocr-input", capture_id))
             persist_artifact(ocr_png, lambda: C.write_png(ocr_png, pixels, ocr_w, ocr_h))
             elements += collect_ocr(ocr_png, a.ocr_engine, ocr_origin,
                                     rect, uia_boxes, warnings)
@@ -634,12 +635,12 @@ def capture_main():
         print(json.dumps({"ok": False, "error": exc.code, "detail": str(exc),
                           "capture": capture_metadata}))
         return 3
-    elements_json = os.path.join(out_dir, "elements.json")
+    elements_json = paths["capture-elements"]
     write_json_artifact(elements_json, ordered)
 
     annotated = None
     if a.annotate == "true" and ordered:
-        annotated = annotate(screen_png, os.path.join(out_dir, "annotated.png"),
+        annotated = annotate(screen_png, paths["capture-annotated"],
                              ordered, origin, warnings)
 
     counts = {
@@ -664,8 +665,12 @@ def capture_main():
         "warnings": warnings,
         "elements_summary": summary,
     }
-    result["capture_manifest"] = os.path.join(out_dir, "capture.json")
-    write_json_artifact(result["capture_manifest"], result)
+    result["capture_id"] = capture_id
+    result["capture_manifest"] = paths["capture-manifest"]
+    # The stored receipt names its files relative to the capture folder; stdout keeps absolute paths.
+    stored = dict(result, **{k: (os.path.basename(v) if v else v) for k, v in result.items()
+                             if k in ("screenshot", "annotated", "elements_json", "capture_manifest")})
+    write_json_artifact(result["capture_manifest"], stored)
     if a.json_stdout:
         result["elements"] = ordered
     print(json.dumps(result, ensure_ascii=False, indent=2))

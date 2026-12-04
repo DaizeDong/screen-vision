@@ -72,21 +72,20 @@ Screenshots can capture passwords/tokens. Prefer `--target window:...` or `--tar
 full-screen. Invalid narrow targets return an error before capture. Only the explicit
 `--allow-full-screen-fallback` flag permits scope expansion; `capture.json` records both scopes.
 
-Set `SCREEN_VISION_CONFIG` to an existing private companion, or
-`SCREEN_VISION_DATA_DIR` to its exact `data/` directory. Explicit selection uses
-DATA_DIR, CONFIG, then a proven sibling `screen-vision-config`, with no home fallback. Declared
-output paths outside this worktree are required before reading pixels. `--out-dir` must select a new direct child of
-`data/captures/`. Missing storage or annotation write failures are errors.
-[storage.contract.json](../../storage.contract.json) declares each artifact and its retention;
-[the schema](reference/schema.md) covers inactive JSON staging recovery. Keep the tool uninitialized until storage is needed.
+Set `SCREEN_VISION_CONFIG` to an existing private companion, or clone it as the sibling
+`screen-vision-config`; there is no home or in-repository fallback. Each capture is one new folder
+`data/captures/<id>/` there (`--capture-id` names it), checked before any pixel is read. Missing
+storage or annotation write failures are errors. [layout.json](../../layout.json) is the storage
+tree; [DATA.md](../../DATA.md) covers setup and retention, and
+[the schema](reference/schema.md) inactive JSON staging recovery. Keep the tool uninitialized until storage is needed.
 
 Capture defaults (layers, OCR engine, UIA depth, annotation, summary size) and the action
 freshness bound live in the companion's settings document; a passed flag wins for that call.
 Read [CONFIG.md](../../CONFIG.md) before changing a default or when a call returns `config_invalid`.
 
 OCR processes a cropped, masked PNG containing only pixels outside named UIA Text rectangles.
-Container names and AutomationIds do not suppress OCR. The intermediate PNG stays beside the
-capture in private storage. macOS readiness uses native Screen Recording preflight; Linux still
+Container names and AutomationIds do not suppress OCR. The intermediate PNG goes to the skill's
+machine-local root and is never versioned. macOS readiness uses native Screen Recording preflight; Linux still
 requires a display session. Native macOS/Linux behavior needs separate live validation.
 
 Actions require a capture younger than the configured bound (60 seconds by default) and unchanged process creation time, window,

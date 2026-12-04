@@ -15,8 +15,8 @@ python capture.py [options]
   --ocr-engine   auto | winocr | rapidocr   (auto: Windows with winocr+Pillow -> winocr; otherwise -> rapidocr)
   --max-depth    UIA descent cap
   --clickable-only   keep only interactive elements
-  --out-dir      new direct child of <private-data>/captures; relative paths start at <private-data>
-                 default: <private-data>/captures/run-<unique-id>
+  --capture-id   new capture id ([a-z0-9][a-z0-9-]*), or a new folder directly beneath captures/
+                 default: <utc yyyymmdd-hhmmss>-<8 hex>; --out-dir is an alias
   --allow-full-screen-fallback  explicitly allow invalid narrow targets to resolve to all
   --annotate     true|false   write Set-of-Mark PNG (needs Pillow)
   --summary-n    stdout summary rows (largest-area first)
@@ -39,6 +39,7 @@ stdout (summary + artifact paths):
   "annotated": "<abs>/annotated.png | null",
   "elements_json": "<abs>/elements.json",
   "capture_manifest": "<abs>/capture.json",
+  "capture_id": "20261204-153012-1a2b3c4d",
   "capture": {"schema_version": 2, "captured_at": "Unix seconds",
               "requested_target": "window:<title>", "resolved_target": {"kind": "window"},
               "fallback_used": false},
@@ -105,7 +106,7 @@ blank.
   `ocr` (text only, engine confidence), and `vision` (optional backend, off by default).
 - `ids` are assigned largest-area-first and are stable within a single capture; the Set-of-Mark
   `annotated.png` uses the same ids.
-- OCR uses `ocr-input.png`, a private cropped/masked image excluding named UIA Text rectangles.
+- OCR uses a private cropped/masked image in the machine-local `ocr-input` node excluding named UIA Text rectangles.
   Window/pane/AutomationId-only records do not count as text coverage. Crop offsets are translated
   into absolute physical coordinates. Duplicate OCR label/rectangle pairs are merged; fusion
   discards overlap (IoU > 0.10) only against the same proven text rectangles.
@@ -141,21 +142,20 @@ an empty monitor list and disabled capture/action capabilities, with exit code 1
 
 ## First capture and safe checks
 
-Select an existing private companion with `SCREEN_VISION_DATA_DIR` (its exact `data/`), or
-`SCREEN_VISION_CONFIG`, or a proven sibling `screen-vision-config`, in that order; there is no
-home fallback, so clear an inherited DATA_DIR before switching CONFIG.
-`--out-dir` must be a new direct child of `<private-data>/captures`; it cannot reuse
-an existing directory, even if empty. Capture creates the directory exclusively.
-Every capture checks its concrete output paths (declared leaf names under one new
-`data/captures/` directory) before reading pixels.
+Select an existing private companion with `SCREEN_VISION_CONFIG`, or clone it as the proven
+sibling `screen-vision-config`; there is no home fallback, and `SCREEN_VISION_DATA_DIR` is refused.
+`--capture-id` must name a new capture; it cannot reuse an existing folder, even if empty. Capture
+creates the folder exclusively. Every capture checks its concrete output paths (each owned by a
+node of [layout.json](../../../layout.json)) before reading pixels.
 
 Mandatory artifact write failures return nonzero `ok:false`, `error:artifact_write_failed`, the
 intended `artifact` path and the original error detail. Complete JSON is staged before publication;
 partial outputs may remain for inspection, but no successful `capture.json` is published on failure.
-`capture.json` preserves resolved scope, timestamp and paths.
+`capture.json` stores the same receipt as stdout, with `capture_id` and its file paths relative to
+the capture folder (captures before release 2.0.0 stored absolute paths).
 
 Atomic JSON writes stage `capture.json.tmp` and `elements.json.tmp` beside their final
 artifacts. Successful replacement consumes staging. Failed writes or replacement may
 leave staging bytes; they do not constitute successful captures. Wait for the writer
-to stop, reconcile the failure receipt, then retry in a new directory. Each artifact
-and its retention is declared in [storage.contract.json](../../../storage.contract.json).
+to stop, reconcile the failure receipt, then retry with a new capture id. Each stored file
+is a node of [layout.json](../../../layout.json); retention is in [DATA.md](../../../DATA.md).
